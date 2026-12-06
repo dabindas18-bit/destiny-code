@@ -1286,7 +1286,7 @@ input::placeholder{
     </div>
 
     <div class="payment-note">
-      現在、PayPal決済の準備中です</div>
+      現在、決済の準備中です</div>
 
   </section>
 
@@ -3254,10 +3254,10 @@ document.addEventListener("DOMContentLoaded", async function () {
   box.style.cssText = "padding:16px;background:#fff4cf;color:#222;text-align:center;position:relative;z-index:10";
 
   const note = document.createElement("p");
-  note.textContent = "LOCAL SANDBOX: PayPal test / no PDF / no email";
+  note.textContent = "TEST MODE: Dodo checkout";
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = "PayPal Sandbox \u8a66\u9a13\u6c7a\u6e08";
+  button.textContent = "Dodo \u30c6\u30b9\u30c8\u6c7a\u6e08";
   const status = document.createElement("p");
   box.append(note, button, status);
 
@@ -3292,6 +3292,45 @@ document.addEventListener("DOMContentLoaded", async function () {
   }, true);
 
 
+  // DODO_RETURN_STATUS_V1
+  // Browser return is not payment evidence. Ask the server.
+  (async function () {
+    const params = new URLSearchParams(location.search);
+    const returned = params.get("dodo_return") === "1";
+    const cancelled = params.get("dodo_cancel") === "1";
+    if (!returned && !cancelled) return;
+    if (params.get("category") !== PRODUCT_CODE) return;
+
+    if (cancelled) {
+      status.textContent =
+        "\u6c7a\u6e08\u304c\u30ad\u30e3\u30f3\u30bb\u30eb\u3055\u308c\u305f\u304b\u3001\u5b8c\u4e86\u3057\u3066\u3044\u307e\u305b\u3093\u3002\u518d\u8cfc\u5165\u524d\u306b\u30b5\u30dd\u30fc\u30c8\u3078\u3054\u78ba\u8a8d\u304f\u3060\u3055\u3044\u3002";
+      return;
+    }
+
+    status.textContent =
+      "\u304a\u652f\u6255\u3044\u72b6\u6cc1\u3092\u78ba\u8a8d\u3057\u3066\u3044\u307e\u3059\u3002";
+    try {
+      const key = localStorage.getItem(keyName);
+      if (!key) throw new Error("request key unavailable");
+      const response = await fetch("/local-flow/purchase-status", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({request_key: key, product: PRODUCT_CODE})
+      });
+      const data = await response.json();
+      if (response.ok && data.ok && data.status === "paid") {
+        status.textContent =
+          "\u304a\u652f\u6255\u3044\u3092\u78ba\u8a8d\u3057\u307e\u3057\u305f\u3002";
+      } else {
+        status.textContent =
+          "\u304a\u652f\u6255\u3044\u3092\u78ba\u8a8d\u4e2d\u3067\u3059\u3002\u518d\u8cfc\u5165\u305b\u305a\u3001\u3057\u3070\u3089\u304f\u3057\u3066\u304b\u3089\u72b6\u6cc1\u3092\u3054\u78ba\u8a8d\u304f\u3060\u3055\u3044\u3002";
+      }
+    } catch (_) {
+      status.textContent =
+        "\u304a\u652f\u6255\u3044\u72b6\u6cc1\u3092\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3002\u518d\u8cfc\u5165\u305b\u305a\u30b5\u30dd\u30fc\u30c8\u3078\u304a\u554f\u3044\u5408\u308f\u305b\u304f\u3060\u3055\u3044\u3002";
+    }
+  })();
+
   let purchaseClickInFlight = false;
   let retryExistingOnce = false;
   button.addEventListener("click", async function () {
@@ -3299,14 +3338,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     purchaseClickInFlight = true;
     const isRetry = retryExistingOnce;
     retryExistingOnce = false;
+    // DODO_FRONTEND_SAFE_CHECKOUT_V1
     const uncertain = function () {
       button.disabled = false;
       status.textContent = "\u6ce8\u6587\u72b6\u6cc1\u3092\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3002\u518d\u8cfc\u5165\u305b\u305a\u30b5\u30dd\u30fc\u30c8\u3078\u304a\u554f\u3044\u5408\u308f\u305b\u304f\u3060\u3055\u3044\u3002";
-      if (isRetry) return;
-      if (confirm("\u6c7a\u6e08\u753b\u9762\u3067\u30a8\u30e9\u30fc\u304c\u767a\u751f\u3057\u307e\u3057\u305f\u3002\n\u6700\u521d\u304b\u3089\u3084\u308a\u76f4\u3057\u307e\u3059\u304b\uff1f")) {
-        retryExistingOnce = true;
-        setTimeout(() => button.click(), 0);
-      }
     };
     try {
     if (!window.destinyBirthInput) {
@@ -3315,104 +3350,58 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     let key;
+    // DODO_RESTART_CHOICE_V3
+    function restartExisting() {
+      if (!confirm("\u6c7a\u6e08\u753b\u9762\u3067\u30a8\u30e9\u30fc\u304c\u767a\u751f\u3057\u307e\u3057\u305f\u3002\n\u6700\u521d\u304b\u3089\u3084\u308a\u76f4\u3057\u307e\u3059\u304b\uff1f")) return false;
+      if (!key || localStorage.getItem(keyName) !== key) {
+        status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u308f\u308a\u307e\u3057\u305f\u3002";
+        return false;
+      }
+      localStorage.setItem(keyName + "_previous_" + key, key);
+      localStorage.removeItem(keyName);
+      status.textContent = "";
+      return true;
+    }
     try {
       key = localStorage.getItem(keyName);
       if (key) {
-        // PURCHASE_STATUS_VERIFY_V1
-        // Only a fresh server verification can release the old key.
         status.textContent = "\u65e2\u5b58\u306e\u3054\u6ce8\u6587\u3092\u78ba\u8a8d\u3057\u3066\u3044\u307e\u3059\u3002";
-        const response = await fetch("/local-flow/purchase-status", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({request_key: key, product: PRODUCT_CODE})
-        });
-        const data = await response.json();
-        // ?? ??? ?? ??? ????, ??? ?? ??? ??.
-        if (response.ok && data.ok && data.status === "resume_ready") {
-          if (!isRetry) if (!confirm("\u6c7a\u6e08\u753b\u9762\u3067\u30a8\u30e9\u30fc\u304c\u767a\u751f\u3057\u307e\u3057\u305f\u3002\n\u6700\u521d\u304b\u3089\u3084\u308a\u76f4\u3057\u307e\u3059\u304b\uff1f")) return;
+        let data = null;
+        let response = null;
+        try {
+          response = await fetch("/local-flow/purchase-status", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({request_key: key, product: PRODUCT_CODE})
+          });
+          data = await response.json();
+        } catch (_) {
+          // Status unavailable: use the existing restart question below.
+        }
+        if (response && response.ok && data && data.ok && data.status === "paid") {
           if (localStorage.getItem(keyName) !== key) {
-            status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u308f\u308a\u307e\u3057\u305f\u3002";
+            status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u66f4\u3055\u308c\u307e\u3057\u305f\u3002\u753b\u9762\u3092\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
             return;
           }
-          const resumeUrl = new URL(data.approval_url);
-          const expectedHost = data.environment === "sandbox" ? "www.sandbox.paypal.com" :
-            data.environment === "live" ? "www.paypal.com" : "";
-          if (!expectedHost || resumeUrl.protocol !== "https:" ||
-              resumeUrl.hostname !== expectedHost || resumeUrl.port ||
-              resumeUrl.username || resumeUrl.password) {
-            throw new Error("unexpected approval host");
-          }
-          if (data.environment === "live") {
-            if (location.protocol !== "https:" ||
-                !["destiny-code.xyz", "www.destiny-code.xyz"].includes(location.hostname))
-              throw new Error("invalid return origin");
-            const tokens = resumeUrl.searchParams.getAll("token");
-            if (tokens.length !== 1 ||
-                !/^[A-Za-z0-9_-]{1,100}$/.test(tokens[0]) ||
-                !/^[A-Za-z0-9_-]{1,80}$/.test(key))
-              throw new Error("invalid return data");
-            const cookieName = "dc_resume_" + tokens[0];
-            document.cookie = cookieName + "=" + encodeURIComponent(key) +
-              "; Domain=destiny-code.xyz; Path=/reading.html; Max-Age=7200; Secure; SameSite=Lax";
-            const matches = document.cookie.split(";").map(x => x.trim())
-              .filter(x => x.startsWith(cookieName + "="));
-            if (matches.length !== 1 ||
-                matches[0] !== cookieName + "=" + encodeURIComponent(key))
-              throw new Error("return data unavailable");
-          }
-          location.assign(resumeUrl.href);
-          return;
-        }
-        if (response.ok && data.ok && data.status === "failed_before_paypal") {
-          status.textContent = "";
-          if (confirm("\u6c7a\u6e08\u753b\u9762\u3092\u958b\u304f\u524d\u306b\u30a8\u30e9\u30fc\u304c\u767a\u751f\u3057\u307e\u3057\u305f\u3002\n\u3082\u3046\u4e00\u5ea6\u9032\u307f\u307e\u3059\u304b\uff1f")) {
-            if (localStorage.getItem(keyName) !== key) {
-              status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u308f\u308a\u307e\u3057\u305f\u3002\u753b\u9762\u3092\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
-              return;
-            }
-            localStorage.removeItem(keyName);
-            setTimeout(() => button.click(), 0);
-          }
-          return;
-        }
-        if (!response.ok || !data.ok || data.status !== "paid") {
-          if (response.ok && data.ok && data.status === "review" &&
-              (data.sandbox_retry === true || data.live_retry === true)) {
-            if (!confirm("\u6c7a\u6e08\u753b\u9762\u3067\u30a8\u30e9\u30fc\u304c\u767a\u751f\u3057\u307e\u3057\u305f\u3002\n\u6700\u521d\u304b\u3089\u3084\u308a\u76f4\u3057\u307e\u3059\u304b\uff1f")) return;
-            if (localStorage.getItem(keyName) !== key) {
-              status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u308f\u308a\u307e\u3057\u305f\u3002";
-              return;
-            }
-            localStorage.setItem(keyName + "_previous_" + key, key);
-            localStorage.removeItem(keyName);
-            setTimeout(() => button.click(), 0);
+          if (!confirm(
+            "\u3053\u306e\u5546\u54c1\u306e\u4ee5\u524d\u306e\u304a\u652f\u6255\u3044\u306f\u78ba\u8a8d\u6e08\u307f\u3067\u3059\u3002\n\u65b0\u3057\u304f\u8cfc\u5165\u3057\u307e\u3059\u304b\uff1f"
+          )) {
+            status.textContent = "\u4ee5\u524d\u306e\u304a\u652f\u6255\u3044\u306f\u78ba\u8a8d\u6e08\u307f\u3067\u3059\u3002";
             return;
           }
-          uncertain();
-          return;
+          if (localStorage.getItem(keyName) !== key) {
+            status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u66f4\u3055\u308c\u307e\u3057\u305f\u3002\u753b\u9762\u3092\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
+            return;
+          }
+          localStorage.removeItem(keyName);
+        } else {
+          if (!restartExisting()) return;
         }
-        if (localStorage.getItem(keyName) !== key) {
-          status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u66f4\u3055\u308c\u307e\u3057\u305f\u3002\u753b\u9762\u3092\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
-          return;
-        }
-        // Only a verified paid request may be replaced for a new purchase.
-        if (!confirm(
-          "\u3053\u306e\u5546\u54c1\u306e\u4ee5\u524d\u306e\u304a\u652f\u6255\u3044\u306f\u78ba\u8a8d\u6e08\u307f\u3067\u3059\u3002\n\u65b0\u3057\u304f\u8cfc\u5165\u3057\u307e\u3059\u304b\uff1f"
-        )) {
-          status.textContent = "\u4ee5\u524d\u306e\u304a\u652f\u6255\u3044\u306f\u78ba\u8a8d\u6e08\u307f\u3067\u3059\u3002";
-          return;
-        }
-        if (localStorage.getItem(keyName) !== key) {
-          status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u66f4\u3055\u308c\u307e\u3057\u305f\u3002\u753b\u9762\u3092\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
-          return;
-        }
-        localStorage.removeItem(keyName);
       }
     } catch (_) {
       uncertain();
       return;
     }
-
     // EMAIL_FORMAT_CONFIRM_V1: format only, not deliverability.
     // CUSTOMER_EMAIL_DIALOG_V1
     const enteredEmail = await new Promise(function (resolve) {
@@ -3540,28 +3529,14 @@ document.addEventListener("DOMContentLoaded", async function () {
         body: JSON.stringify({request_key: key,customer_email: email.trim(),customer_name: ((document.getElementById('customerName')?.value || '').trim() || '\u304a\u5ba2\u69d8'),product: PRODUCT_CODE,birth: window.destinyBirthInput})
       });
       const data = await response.json();
-      // RETRY_PRE_PAYPAL_V1
-      if (data.error === "failed_before_paypal") {
-        button.disabled = false;
-        status.textContent = "\u6c7a\u6e08\u753b\u9762\u3092\u958b\u3051\u307e\u305b\u3093\u3067\u3057\u305f\u3002";
-        if (localStorage.getItem(keyName) !== key) {
-          status.textContent = "\u6ce8\u6587\u60c5\u5831\u304c\u5909\u308f\u308a\u307e\u3057\u305f\u3002\u753b\u9762\u3092\u66f4\u65b0\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
-          return;
-        }
-        localStorage.removeItem(keyName);
-        if (confirm("\u4e00\u6642\u7684\u306b\u6c7a\u6e08\u753b\u9762\u3092\u958b\u3051\u307e\u305b\u3093\u3067\u3057\u305f\u3002\n\u3082\u3046\u4e00\u5ea6\u958b\u304d\u307e\u3059\u304b\uff1f")) {
-          setTimeout(() => button.click(), 0);
-        }
-        return;
-      }
       if (!response.ok || !data.ok || !data.approval_url) {
         throw new Error("checkout not confirmed");
       }
       const url = new URL(data.approval_url);
-      const expectedHost = data.environment === "sandbox" ? "www.sandbox.paypal.com" :
-        data.environment === "live" ? "www.paypal.com" : "";
-      if (!expectedHost || url.protocol !== "https:" ||
-          url.hostname !== expectedHost || url.port || url.username || url.password) {
+      const host = url.hostname.toLowerCase();
+      if (data.environment !== "sandbox" || url.protocol !== "https:" ||
+          !(host === "dodopayments.com" || host.endsWith(".dodopayments.com")) ||
+          url.port || url.username || url.password) {
         throw new Error("unexpected approval host");
       }
       location.assign(url.href);

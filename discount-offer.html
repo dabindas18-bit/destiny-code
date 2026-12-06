@@ -887,6 +887,68 @@ strong { color: #edcb7b; font-size: 2rem; }
   const ATT = "destiny_discount_attempt_v1";
   const makeKey = function () { return crypto.randomUUID(); };
   const returnParams = new URLSearchParams(location.search);
+  // DODO_DISCOUNT_RETURN_STATUS_Y_V2
+  // Browser return is not payment evidence.
+  if (returnParams.get("dodo_return") === "1" ||
+      returnParams.get("dodo_cancel") === "1") {
+    const cancelled = returnParams.get("dodo_cancel") === "1";
+    status.textContent = MSG.hold;
+
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(ATT) || "null");
+    } catch (_) {}
+
+    if (!saved || typeof saved.key !== "string" || !saved.key) {
+      return;
+    }
+
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "\u72b6\u6cc1\u3092\u3082\u3046\u4e00\u5ea6\u78ba\u8a8d";
+    retry.style.cssText =
+      "display:block;margin:16px auto;padding:10px 20px;" +
+      "background:#c6aa70;color:#17151b;border:0;" +
+      "border-radius:4px;cursor:pointer;";
+    status.insertAdjacentElement("afterend", retry);
+
+    let checking = false;
+    async function checkStatus() {
+      if (checking) return;
+      checking = true;
+      retry.disabled = true;
+      status.textContent = MSG.confirming;
+
+      try {
+        const res = await fetch("/local-flow/purchase-status", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            request_key: saved.key,
+            product: "discount"
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok && data.status === "paid") {
+          status.textContent = MSG.success;
+          retry.remove();
+        } else {
+          status.textContent = MSG.hold;
+          retry.disabled = false;
+        }
+      } catch (_) {
+        status.textContent = MSG.hold;
+        retry.disabled = false;
+      } finally {
+        checking = false;
+      }
+    }
+
+    retry.addEventListener("click", checkStatus);
+    if (!cancelled) await checkStatus();
+    return;
+  }
+
   if (returnParams.get("paypal_return") === "1" || returnParams.get("paypal_cancel") === "1") {
     history.replaceState(null, "", location.pathname);
     if (returnParams.get("paypal_cancel") === "1") {
@@ -1146,33 +1208,16 @@ strong { color: #edcb7b; font-size: 2rem; }
           body: JSON.stringify({request_key: reqKey, token: token})
         });
         const data = await res.json();
-        if (data.error === "failed_before_paypal") {
-          if (localStorage.getItem(keyName) !== reqKey) {
-            status.textContent = MSG.fail;
-            return;
-          }
-          let saved = null;
-          try { saved = JSON.parse(localStorage.getItem(ATT) || "null"); } catch (_) {}
-          if (saved && saved.key === reqKey) localStorage.removeItem(ATT);
-
-          reqKey = makeKey();
-          localStorage.setItem(keyName, reqKey);
-          cta.disabled = false;
-          status.textContent = "";
-          if (confirm("\u4e00\u6642\u7684\u306b\u6c7a\u6e08\u753b\u9762\u3092\u958b\u3051\u307e\u305b\u3093\u3067\u3057\u305f\u3002\n\u3082\u3046\u4e00\u5ea6\u958b\u304d\u307e\u3059\u304b\uff1f")) {
-            setTimeout(() => cta.click(), 0);
-          }
-          return;
-        }
         if (!res.ok || !data.ok || typeof data.approval_url !== "string") {
           throw new Error("checkout not created");
         }
         const approval = new URL(data.approval_url);
-        const expectedHost = data.environment === "sandbox" ? "www.sandbox.paypal.com" :
-          data.environment === "live" ? "www.paypal.com" : "";
-        if (!expectedHost || approval.protocol !== "https:" ||
-            approval.hostname !== expectedHost || approval.port ||
-            approval.username || approval.password) {
+        // DISCOUNT_DODO_SANDBOX_HOST_V1
+        // Live stays blocked until server configuration is verified.
+        const host = approval.hostname.toLowerCase();
+        if (data.environment !== "sandbox" || approval.protocol !== "https:" ||
+            !(host === "dodopayments.com" || host.endsWith(".dodopayments.com")) ||
+            approval.port || approval.username || approval.password) {
           throw new Error("unexpected approval host");
         }
         if (data.resumed_existing === true) {
@@ -1186,7 +1231,8 @@ strong { color: #edcb7b; font-size: 2rem; }
         }
         location.href = approval.href;
       } catch (_) {
-        status.textContent = MSG.fail;
+        // Checkout creation may have succeeded despite a network failure.
+        status.textContent = MSG.hold;
       }
     });
     document.getElementById("offer").hidden = false;
