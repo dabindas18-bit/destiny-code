@@ -3319,8 +3319,39 @@ document.addEventListener("DOMContentLoaded", async function () {
       });
       const data = await response.json();
       if (response.ok && data.ok && data.status === "paid") {
-        status.textContent =
-          "\u304a\u652f\u6255\u3044\u3092\u78ba\u8a8d\u3057\u307e\u3057\u305f\u3002";
+        // DODO_EXISTING_COMPLETION_V1
+        document.documentElement.classList.add("local-premium-completion");
+        const section = document.getElementById("fullReadingResult");
+        const originalHeader = document.querySelector(".shell > header");
+        let completionHeader = null;
+        if (originalHeader) {
+          completionHeader = document.createElement("div");
+          completionHeader.className = "shell";
+          completionHeader.appendChild(originalHeader.cloneNode(true));
+          document.body.appendChild(completionHeader);
+        }
+        if (!section) throw new Error("completion section unavailable");
+        document.body.appendChild(section);
+        for (const child of Array.from(document.body.children)) {
+          if (child !== section && child !== completionHeader &&
+              child.tagName !== "SCRIPT") {
+            child.style.display = "none";
+          }
+        }
+        destinyPaymentMessage(
+          "\u304a\u652f\u6255\u3044\u3092\u78ba\u8a8d\u3057\u307e\u3057\u305f\u3002"
+        );
+        if (!document.getElementById("localCompletionHome")) {
+          const link = document.createElement("a");
+          link.id = "localCompletionHome";
+          link.href = "/";
+          link.textContent = "\u30db\u30fc\u30e0\u30da\u30fc\u30b8\u306e\u6700\u521d\u306b\u623b\u308b";
+          link.style.cssText =
+            "display:inline-block;margin-top:28px;padding:12px 24px;" +
+            "border:1px solid rgba(203,171,102,.65);border-radius:3px;" +
+            "color:#e5cf96;text-decoration:none;letter-spacing:.05em;font-size:13px;";
+          section.appendChild(link);
+        }
       } else {
         status.textContent =
           "\u304a\u652f\u6255\u3044\u3092\u78ba\u8a8d\u4e2d\u3067\u3059\u3002\u518d\u8cfc\u5165\u305b\u305a\u3001\u3057\u3070\u3089\u304f\u3057\u3066\u304b\u3089\u72b6\u6cc1\u3092\u3054\u78ba\u8a8d\u304f\u3060\u3055\u3044\u3002";
