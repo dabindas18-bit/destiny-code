@@ -3339,8 +3339,55 @@ document.addEventListener("DOMContentLoaded", async function () {
           }
         }
         destinyPaymentMessage(
-          "\u304a\u652f\u6255\u3044\u3092\u78ba\u8a8d\u3057\u307e\u3057\u305f\u3002"
+          "\u304a\u652f\u6255\u3044\u3092\u78ba\u8a8d\u3057\u307e\u3057\u305f\u3002\u9451\u5b9a\u66f8\u3092\u4f5c\u6210\u3057\u3001\u30e1\u30fc\u30eb\u3067\u304a\u5c4a\u3051\u3057\u307e\u3059\u3002"
         );
+        // DODO_EXISTING_CONSENT_UI_V1
+        {
+        const box = document.createElement("div");
+        box.style.cssText = "margin:24px auto;max-width:520px;padding:16px;text-align:center;box-sizing:border-box;";
+        const label = document.createElement("label");
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = false;
+        label.style.cssText = "display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;";
+        check.style.cssText = "position:static;display:inline-block;width:18px;height:18px;min-width:18px;margin:0;padding:0;flex:0 0 auto;";
+        label.append(document.createTextNode(
+          "\uff1c\u4efb\u610f\uff1e\u304a\u5f97\u306a\u5272\u5f15\u60c5\u5831\u3092\u30e1\u30fc\u30eb\u3067\u53d7\u3051\u53d6\u308b"
+        ), check);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "\u30e1\u30fc\u30eb\u3067\u53d7\u3051\u53d6\u308b";
+        button.style.cssText = "display:block;margin:12px auto 0;padding:10px 20px;background:#c6aa70;color:#17151b;border:0;border-radius:4px;cursor:pointer;";
+        const message = document.createElement("p");
+        message.setAttribute("role", "status");
+        button.addEventListener("click", async () => {
+          if (!check.checked) return;
+          button.disabled = true;
+          try {
+            const response = await fetch("/local-flow/marketing-consent", {
+              method: "POST",
+              headers: {"Content-Type": "application/json"},
+              body: JSON.stringify({request_key: key, provider: "dodo"})
+            });
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw new Error("consent failed");
+            message.textContent = result.created === true
+              ? "\u304a\u7533\u3057\u8fbc\u307f\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059"
+              : "\u3053\u306e\u7533\u3057\u8fbc\u307f\u306f\u51e6\u7406\u6e08\u307f\u3067\u3059\u3002\u73fe\u5728\u306e\u914d\u4fe1\u8a2d\u5b9a\u306f\u5909\u66f4\u3055\u308c\u307e\u305b\u3093\u3002";
+          } catch (_) {
+            message.textContent = "\u767b\u9332\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f\u3002\u304a\u652f\u6255\u3044\u306b\u5f71\u97ff\u306f\u3042\u308a\u307e\u305b\u3093\u3002";
+            button.disabled = false;
+          }
+        });
+        const note = document.createElement("p");
+        note.textContent = "\u304a\u7533\u3057\u8fbc\u307f\u306f\u4efb\u610f\u3067\u3059\u3002\u30c1\u30a7\u30c3\u30af\u3057\u306a\u3051\u308c\u3070\u767b\u9332\u3055\u308c\u307e\u305b\u3093\u3002\u914d\u4fe1\u306f\u3044\u3064\u3067\u3082\u505c\u6b62\u3067\u304d\u307e\u3059\u3002";
+        box.append(label, button, note, message);
+        const confirmation = Array.from(document.querySelectorAll("p, div"))
+          .find(el => el.children.length === 0 &&
+            el.textContent.trim() === "\u304a\u652f\u6255\u3044\u3092\u78ba\u8a8d\u3057\u307e\u3057\u305f\u3002\u9451\u5b9a\u66f8\u3092\u4f5c\u6210\u3057\u3001\u30e1\u30fc\u30eb\u3067\u304a\u5c4a\u3051\u3057\u307e\u3059\u3002");
+        if (confirmation) confirmation.insertAdjacentElement("afterend", box);
+        else document.body.appendChild(box);
+        }
         if (!document.getElementById("localCompletionHome")) {
           const link = document.createElement("a");
           link.id = "localCompletionHome";
