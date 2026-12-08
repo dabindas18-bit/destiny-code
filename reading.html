@@ -3612,7 +3612,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
       const url = new URL(data.approval_url);
       const host = url.hostname.toLowerCase();
-      if (data.environment !== "sandbox" || url.protocol !== "https:" ||
+      if (!["sandbox", "live"].includes(data.environment) || url.protocol !== "https:" ||
           !(host === "dodopayments.com" || host.endsWith(".dodopayments.com")) ||
           url.port || url.username || url.password) {
         throw new Error("unexpected approval host");
