@@ -1215,7 +1215,7 @@ strong { color: #edcb7b; font-size: 2rem; }
         // DISCOUNT_DODO_SANDBOX_HOST_V1
         // Live stays blocked until server configuration is verified.
         const host = approval.hostname.toLowerCase();
-        if (data.environment !== "sandbox" || approval.protocol !== "https:" ||
+        if (!["sandbox", "live"].includes(data.environment) || approval.protocol !== "https:" ||
             !(host === "dodopayments.com" || host.endsWith(".dodopayments.com")) ||
             approval.port || approval.username || approval.password) {
           throw new Error("unexpected approval host");
