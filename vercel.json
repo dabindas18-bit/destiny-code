@@ -1,12 +1,20 @@
 {
   "rewrites": [
     {
+      "source": "/all",
+      "destination": "/all.html"
+    },
+    {
       "source": "/preview/:path*",
       "destination": "https://sandbox-api.destiny-code.xyz/preview/:path*"
     },
     {
       "source": "/local-flow/:path*",
       "destination": "https://sandbox-api.destiny-code.xyz/local-flow/:path*"
+    },
+    {
+      "source": "/en/api/preview",
+      "destination": "https://sandbox-api.destiny-code.xyz/en/api/preview"
     }
   ]
 }

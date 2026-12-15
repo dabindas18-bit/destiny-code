@@ -1,0 +1,3012 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070a16">
+
+<title>DESTINY CODE</title>
+
+<style>
+:root{
+  --bg:#060914;
+  --panel:#0f1629;
+  --gold:#c9a85b;
+  --gold2:#ead596;
+  --text:#f5f1e8;
+  --muted:#979dac;
+  --line:rgba(201,168,91,.23);
+  --input:#090e1d;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 50% 0%,#17213d 0,#090d1a 30%,#050711 70%);
+  color:var(--text);
+  font-family:
+    "Noto Serif JP",
+    "Yu Mincho",
+    "Hiragino Mincho ProN",
+    serif;
+}
+
+button,
+input,
+select{
+  font:inherit;
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+.shell{
+  width:min(100%,720px);
+  margin:auto;
+}
+
+/* HEADER */
+
+header{
+  height:58px;
+  padding:0 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+}
+
+.logo{
+  color:var(--gold2);
+  font-family:Arial,sans-serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.25em;
+}
+
+.back{
+  color:#767e8d;
+  font-family:Arial,sans-serif;
+  font-size:10px;
+}
+
+/* INPUT */
+
+.entry{
+  padding:35px 18px 65px;
+}
+
+.intro{
+  text-align:center;
+  margin-bottom:29px;
+}
+
+.kicker{
+  color:var(--gold);
+  font-family:Arial,sans-serif;
+  font-size:10px;
+  letter-spacing:.19em;
+}
+
+.intro h1{
+  margin:10px 0 12px;
+  font-size:31px;
+  font-weight:500;
+}
+
+.intro p{
+  margin:0 auto;
+  max-width:470px;
+  color:var(--muted);
+  line-height:1.8;
+  font-size:12px;
+}
+
+.quick{
+  margin:19px auto 0;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  color:#777f8f;
+  font-family:Arial,sans-serif;
+  font-size:10px;
+}
+
+.quick i{
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:var(--gold);
+}
+
+.form-card{
+  padding:27px 20px;
+  background:
+    linear-gradient(145deg,rgba(17,25,46,.98),rgba(8,13,26,.98));
+  border:1px solid var(--line);
+}
+
+.group{
+  margin-bottom:24px;
+}
+
+label.field-title{
+  display:block;
+  margin-bottom:9px;
+  font-size:12px;
+  color:#ddd9cf;
+}
+
+.req{
+  color:var(--gold);
+  margin-left:3px;
+}
+
+.birth{
+  display:grid;
+  grid-template-columns:1.35fr 1fr 1fr;
+  gap:7px;
+}
+
+.time{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+
+input,
+select{
+  width:100%;
+  height:50px;
+  border:1px solid rgba(201,168,91,.24);
+  background:var(--input);
+  color:white;
+  border-radius:3px;
+  padding:0 11px;
+  outline:none;
+  font-size:13px;
+}
+
+input:focus,
+select:focus{
+  border-color:var(--gold);
+}
+
+input::placeholder{
+  color:#515a6c;
+}
+
+.gender{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.gender input{
+  display:none;
+}
+
+.gender label{
+  height:48px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  border:1px solid rgba(201,168,91,.24);
+  background:var(--input);
+  color:#a3a8b3;
+  cursor:pointer;
+  font-size:12px;
+}
+
+.gender input:checked + label{
+  border-color:var(--gold);
+  color:var(--gold2);
+  background:#17192a;
+}
+
+.unknown{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:12px;
+  color:#969cab;
+  font-size:11px;
+  cursor:pointer;
+}
+
+.unknown input{
+  width:16px;
+  height:16px;
+  accent-color:var(--gold);
+}
+
+.help{
+  margin-top:7px;
+  color:#626a7b;
+  font-size:9px;
+  line-height:1.6;
+}
+
+.cta{
+  width:100%;
+  min-height:56px;
+  border:0;
+  border-radius:3px;
+  color:#111;
+  background:linear-gradient(120deg,#b78d3c,#e5cc7b);
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.cta:disabled{
+  opacity:0.45;
+  cursor:not-allowed;
+}
+
+.privacy{
+  margin-top:13px;
+  text-align:center;
+  color:#626a79;
+  font-family:Arial,sans-serif;
+  font-size:9px;
+}
+
+/* ANALYSIS */
+
+.analysis{
+  display:none;
+  min-height:calc(100vh - 58px);
+  padding:35px 18px 55px;
+  text-align:center;
+  overflow:hidden;
+  position:relative;
+}
+
+.analysis.active{
+  display:block;
+}
+
+.analysis:before{
+  content:"";
+  position:absolute;
+  width:280px;
+  height:280px;
+  left:50%;
+  top:90px;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:rgba(201,168,91,.08);
+  filter:blur(55px);
+  animation:pulse 2.2s infinite alternate;
+}
+
+@keyframes pulse{
+  from{opacity:.25;transform:translateX(-50%) scale(.9)}
+  to{opacity:.75;transform:translateX(-50%) scale(1.1)}
+}
+
+.analysis-image{
+  width:76%;
+  max-width:340px;
+  aspect-ratio:3/4;
+  object-fit:cover;
+  object-position:center top;
+  border-radius:180px 180px 16px 16px;
+  position:relative;
+  z-index:2;
+  border:1px solid rgba(201,168,91,.23);
+  box-shadow:0 25px 80px rgba(0,0,0,.55);
+}
+
+.analysis h2{
+  position:relative;
+  z-index:2;
+  font-size:24px;
+  font-weight:500;
+  line-height:1.6;
+  margin:25px 0 6px;
+}
+
+.analysis-sub{
+  position:relative;
+  z-index:2;
+  color:var(--gold);
+  font-family:Arial,sans-serif;
+  font-size:10px;
+  letter-spacing:.14em;
+}
+
+.steps{
+  width:min(100%,430px);
+  margin:29px auto 0;
+  text-align:left;
+  position:relative;
+  z-index:2;
+}
+
+.step{
+  min-height:45px;
+  border-bottom:1px solid rgba(201,168,91,.14);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#777f8e;
+  font-size:11px;
+  transition:.3s;
+}
+
+.step.active{
+  color:#e9e5dc;
+}
+
+.step.done{
+  color:#bda35e;
+}
+
+.state{
+  font-family:Arial,sans-serif;
+  color:var(--gold);
+}
+
+/* RESULT */
+
+.result{
+  display:none;
+  padding:32px 18px 75px;
+}
+
+.result.active{
+  display:block;
+}
+
+.result-head{
+  text-align:center;
+  padding-bottom:30px;
+}
+
+.result-head .complete{
+  color:var(--gold);
+  font-family:Arial,sans-serif;
+  letter-spacing:.18em;
+  font-size:10px;
+}
+
+.result-head h2{
+  margin:10px 0 10px;
+  font-size:26px;
+  font-weight:500;
+}
+
+.result-head p{
+  margin:0;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+}
+
+.theme-image{
+  width:100%;
+  max-height:430px;
+  object-fit:cover;
+  object-position:center 25%;
+  border:1px solid var(--line);
+  display:block;
+}
+
+.fact-title{
+  text-align:center;
+  margin:38px 0 20px;
+}
+
+.fact-title small{
+  color:var(--gold);
+  font-family:Arial,sans-serif;
+  letter-spacing:.15em;
+  font-size:9px;
+}
+
+.fact-title h3{
+  margin:9px 0 0;
+  font-size:20px;
+  font-weight:500;
+}
+
+.facts{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+
+.fact{
+  padding:20px 5px;
+  text-align:center;
+  border-right:1px solid var(--line);
+}
+
+.fact:last-child{
+  border-right:0;
+}
+
+.fact small{
+  display:block;
+  color:#676f7d;
+  font-size:9px;
+  margin-bottom:8px;
+}
+
+.fact strong{
+  color:#b0b5bf;
+  font-size:12px;
+  font-weight:400;
+}
+
+.engine-wait{
+  margin:18px 0 0;
+  color:#646c7b;
+  text-align:center;
+  font-family:Arial,sans-serif;
+  font-size:9px;
+}
+
+.preview{
+  margin:45px 0;
+  padding:28px 22px;
+  background:#0d1426;
+  border-left:2px solid var(--gold);
+}
+
+.preview small{
+  color:var(--gold);
+  font-family:Arial,sans-serif;
+  letter-spacing:.16em;
+  font-size:9px;
+}
+
+.preview h3{
+  margin:12px 0;
+  font-size:20px;
+  font-weight:500;
+}
+
+.preview p{
+  color:#9198a6;
+  font-size:12px;
+  line-height:2;
+  margin:0;
+}
+
+.dev-label{
+  display:inline-block;
+  margin-top:17px;
+  padding:5px 8px;
+  border:1px solid #403d33;
+  color:#82765c;
+  font-family:Arial,sans-serif;
+  font-size:8px;
+}
+
+/* PAYWALL */
+
+.paywall{
+  padding-top:10px;
+}
+
+.payment-image{
+  width:100%;
+  max-height:460px;
+  object-fit:cover;
+  object-position:center 22%;
+  display:block;
+  border:1px solid var(--line);
+}
+
+.pay-copy{
+  text-align:center;
+  padding:31px 15px 20px;
+}
+
+.pay-copy small{
+  color:var(--gold);
+  letter-spacing:.15em;
+  font-family:Arial,sans-serif;
+  font-size:9px;
+}
+
+.pay-copy h3{
+  margin:12px 0 15px;
+  font-size:24px;
+  font-weight:500;
+  line-height:1.55;
+}
+
+.pay-copy p{
+  color:#8d94a1;
+  font-size:11px;
+  line-height:1.9;
+}
+
+.lock-list{
+  margin:15px auto 25px;
+  max-width:470px;
+  border-top:1px solid var(--line);
+}
+
+.lock-item{
+  display:flex;
+  gap:12px;
+  padding:14px 5px;
+  border-bottom:1px solid var(--line);
+  color:#a2a7b1;
+  font-size:11px;
+}
+
+.lock{
+  color:var(--gold);
+}
+
+.pay-button{
+  width:100%;
+  min-height:58px;
+  border:0;
+  border-radius:3px;
+  background:linear-gradient(120deg,#b58c3c,#e6cc7a);
+  color:#111;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.payment-note{
+  margin-top:12px;
+  text-align:center;
+  color:#606777;
+  font-size:9px;
+}
+
+/* DESKTOP */
+
+@media(min-width:760px){
+
+  .shell{
+    width:min(100%,760px);
+  }
+
+  .entry{
+    padding-top:55px;
+  }
+
+  .form-card{
+    padding:38px 44px;
+  }
+
+  .intro h1{
+    font-size:36px;
+  }
+}
+
+
+/* STORY PAYWALL V1 */
+
+.story-open-loop {
+  position:relative;
+  height:310px;
+  margin-top:30px;
+  overflow:hidden;
+}
+
+.story-open-loop p {
+  margin:0;
+  color:rgba(255,255,255,.88);
+  font-size:14px;
+  line-height:2.15;
+}
+
+.story-open-loop::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:0;
+  right:0;
+  bottom:0;
+  height:235px;
+  pointer-events:none;
+  background:linear-gradient(
+    to bottom,
+    rgba(14,22,42,0) 0%,
+    rgba(14,22,42,.06) 12%,
+    rgba(14,22,42,.20) 28%,
+    rgba(14,22,42,.47) 48%,
+    rgba(14,22,42,.75) 68%,
+    rgba(14,22,42,.93) 84%,
+    #0e162a 100%
+  );
+}
+
+.story-lock {
+  text-align:center;
+  color:#c9a85b;
+  font-size:19px;
+  margin-top:7px;
+}
+
+.payment-emotion {
+  margin:36px auto 28px;
+  text-align:center;
+}
+
+.payment-emotion .emotion {
+  margin:0;
+  color:#fff;
+  font-size:clamp(23px,5vw,34px);
+  font-weight:500;
+  line-height:1.55;
+}
+
+.payment-emotion .value {
+  max-width:550px;
+  margin:18px auto 0;
+  color:#abb2c0;
+  font-size:13px;
+  line-height:2;
+}
+
+.payment-product {
+  margin:30px auto 25px;
+  text-align:center;
+}
+
+.payment-product .name {
+  color:#c9a85b;
+  font-family:Arial,sans-serif;
+  font-size:10px;
+  letter-spacing:.17em;
+}
+
+.payment-product .price {
+  margin-top:10px;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  font-size:31px;
+}
+
+.payment-product .tax {
+  margin-left:5px;
+  color:#757d8e;
+  font-size:10px;
+}
+
+.after-payment-intro {
+  margin-bottom:32px;
+  padding-bottom:28px;
+  border-bottom:
+    1px solid rgba(201,168,91,.18);
+}
+
+.after-payment-intro .emotion {
+  margin:0 0 13px;
+  color:#c9a85b;
+  font-size:22px;
+  line-height:1.6;
+}
+
+.after-payment-intro .continue {
+  margin:0;
+  color:#abb2c0;
+  font-size:13px;
+  line-height:2;
+}
+
+
+/* LOVE RESULT CARDS V1 */
+
+.reading-chapters{
+  margin-top:34px;
+}
+
+.reading-chapter{
+  position:relative;
+  padding:38px 4px 42px;
+  border-top:
+    1px solid rgba(201,168,91,.18);
+}
+
+.reading-chapter:first-child{
+  border-top:0;
+  padding-top:8px;
+}
+
+.chapter-number{
+  color:#c9a85b;
+  font-family:Arial,sans-serif;
+  font-size:10px;
+  letter-spacing:.20em;
+  margin-bottom:12px;
+}
+
+.chapter-title{
+  margin:0 0 22px;
+  color:#fff;
+  font-size:21px;
+  font-weight:500;
+  line-height:1.65;
+}
+
+.chapter-body{
+  margin:0;
+  color:rgba(255,255,255,.84);
+  font-size:14px;
+  line-height:2.15;
+  white-space:pre-wrap;
+}
+
+.reading-chapter.destiny-letter{
+  margin-top:20px;
+  padding:40px 24px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(201,168,91,.08),
+      rgba(14,22,42,.6)
+    );
+  border:
+    1px solid rgba(201,168,91,.18);
+}
+
+.reading-chapter.destiny-letter
+.chapter-title{
+  color:#c9a85b;
+  letter-spacing:.06em;
+}
+
+.result-end{
+  margin-top:42px;
+  padding-top:32px;
+  border-top:
+    1px solid rgba(201,168,91,.18);
+  text-align:center;
+}
+
+.result-end .small{
+  color:#777f8f;
+  font-size:10px;
+  letter-spacing:.10em;
+}
+
+.result-end .message{
+  margin-top:12px;
+  color:#c9a85b;
+  font-size:16px;
+  line-height:1.8;
+}
+
+</style>
+
+
+
+<style id="birthPlaceSimpleStyle">
+.birth-place-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.birth-place-option{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.04);color:#f5efe4;font-size:14px;cursor:pointer;box-sizing:border-box;}
+.birth-place-option input{accent-color:#b69b63;}
+</style>
+
+
+<style id="destiny-english-type">
+h1, h2, h3 {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: .015em;
+}
+.help { color: #aab2c3; }
+</style>
+
+</head>
+
+<body>
+
+<div class="shell">
+
+<header>
+  <a class="logo" href="index.html">
+    DESTINY CODE
+  </a>
+
+  <a class="back" href="index.html#readings">
+    ← MENU
+  </a>
+</header>
+
+<!-- INPUT -->
+
+<main class="entry" id="entry">
+
+  <div class="intro">
+
+    <div class="kicker" id="kicker">
+      LOVE & CONNECTION
+    </div>
+
+    <h1 id="title">
+      Love & Relationships
+    </h1>
+
+    <p id="introText">
+      Build your personal Four Pillars chart from your birth details.
+    </p>
+
+    <div class="quick">
+      <span>About 1 minute</span>
+      <i></i>
+      <span>Free Preview</span>
+    </div>
+
+  </div>
+
+  <form class="form-card" id="birthForm">
+
+    <div class="group">
+      <label class="field-title" for="customerName">
+        Name or nickname (optional)
+      </label>
+
+      <input
+        id="customerName"
+        name="customer_name"
+        type="text"
+        maxlength="20"
+        autocomplete="nickname"
+        placeholder="e.g. Alex"
+      >
+
+      <div class="help">
+        This name will appear in your report. A nickname is fine.
+      </div>
+
+    </div>
+
+    <div class="group">
+
+      <label class="field-title">
+        Birth Date
+        <span class="req">*</span>
+      </label>
+
+      <div class="birth">
+
+        <input
+          id="year"
+          type="number"
+          min="1900"
+          max="2100"
+          inputmode="numeric"
+          placeholder="1990"
+          required
+        >
+
+        <select id="month" required>
+          <option value="">Month</option>
+        </select>
+
+        <select id="day" required>
+          <option value="">Day</option>
+        </select>
+
+      </div>
+
+      <div class="help">
+        Please enter your birth year.
+      </div>
+
+    </div>
+
+    <div class="group">
+
+      <label class="field-title">
+        Gender
+        <span class="req">*</span>
+      </label>
+
+      <div class="gender">
+
+        <div>
+          <input
+            type="radio"
+            id="female"
+            name="gender"
+            value="female"
+            required
+          >
+          <label for="female">
+            Female
+          </label>
+        </div>
+
+        <div>
+          <input
+            type="radio"
+            id="male"
+            name="gender"
+            value="male"
+            required
+          >
+          <label for="male">
+            Male
+          </label>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="group">
+
+      <label class="field-title">
+        Birth Time
+      </label>
+
+      <div class="time">
+
+        <select id="hour">
+          <option value="">Hour</option>
+        </select>
+
+        <select id="minute">
+          <option value="">Minute</option>
+        </select>
+
+      </div>
+
+      <label class="unknown">
+
+        <input
+          id="unknownTime"
+          type="checkbox"
+        >
+
+        I don't know my birth time
+
+      </label>
+
+      <div class="help">
+        If your birth time is unknown, readings based on the hour pillar will be limited.
+      </div>
+
+    </div>
+
+        <div class="group">
+
+      <input type="hidden" id="birthPlace" value="">
+
+    </div>
+
+    <button class="cta" id="submitButton" type="submit">
+      Get Your Free Love Preview
+    </button>
+
+    <div class="privacy">
+      Your information is used to calculate your chart and create your reading.
+    </div>
+
+  </form>
+
+</main>
+
+<!-- ANALYSIS -->
+
+<section class="analysis" id="analysis">
+
+  <img
+    class="analysis-image"
+    src="images/ui/analysis.png"
+    alt=""
+  >
+
+  <div class="analysis-sub">
+    DESTINY ANALYSIS
+  </div>
+
+  <h2>
+    Reading Your Four Pillars<br>
+    Please wait...
+  </h2>
+
+  <div class="steps">
+
+    <div class="step" id="step1">
+      <span>Calculating your Four Pillars</span>
+      <span class="state" id="state1">···</span>
+    </div>
+
+    <div class="step" id="step2">
+      <span>Reviewing the Five Elements</span>
+      <span class="state" id="state2">···</span>
+    </div>
+
+    <div class="step" id="step3">
+      <span>Reviewing your chart</span>
+      <span class="state" id="state3">···</span>
+    </div>
+
+    <div class="step" id="step4">
+      <span id="categoryAnalysis">
+        Reviewing relationship patterns
+      </span>
+      <span class="state" id="state4">···</span>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- RESULT -->
+
+<section class="result" id="result">
+
+  <div class="result-head">
+
+    <div class="complete">
+      READING COMPLETE
+    </div>
+
+    <h2 id="resultTitle">
+      Your love preview is ready.
+    </h2>
+
+    <p>
+      Based on your birth details,
+      we review your personal chart.
+    </p>
+
+  </div>
+
+  <img
+    class="theme-image"
+    id="themeImage"
+    src="images/theme/love.png"
+    alt=""
+  >
+
+  <div class="fact-title">
+
+    <small>
+      YOUR FOUR PILLARS
+    </small>
+
+    <h3>
+      Your Four Pillars
+    </h3>
+
+  </div>
+
+  <div class="facts">
+
+    <div class="fact">
+      <small>Day Master</small>
+      <strong id="dayMaster">
+        --
+      </strong>
+    </div>
+
+    <div class="fact">
+      <small>Five Elements</small>
+      <strong id="fiveElements">
+        --
+      </strong>
+    </div>
+
+    <div class="fact">
+      <small>Major Luck Cycle</small>
+      <strong id="majorLuck">
+        --
+      </strong>
+    </div>
+
+  </div>
+
+  <div class="engine-wait">
+
+  </div>
+
+  <article class="preview">
+
+    <small>
+      PERSONAL READING
+    </small>
+
+    <h3 id="previewHeading">
+      Your Personal Reading
+    </h3>
+
+    <div id="previewBody">
+
+      <p
+        id="hookLine1"
+        style="
+          font-size:16px;
+          color:#c9a85b;
+          margin-bottom:16px;
+        "
+      ></p>
+
+      <p
+        id="hookLine2"
+        style="
+          font-size:14px;
+          line-height:2;
+          margin-bottom:12px;
+          color:rgba(255,255,255,.85);
+        "
+      ></p>
+
+      <p
+        id="hookLine3"
+        style="
+          font-size:14px;
+          line-height:2;
+          margin-bottom:12px;
+          color:rgba(255,255,255,.85);
+        "
+      ></p>
+
+      <p
+        id="hookLine4"
+        style="
+          color:rgba(201,168,91,.65);
+          font-size:11px;
+          margin-top:20px;
+        "
+      ></p>
+
+      <div class="story-open-loop">
+
+        <p>
+          There is one more thing to consider.<br><br>
+
+          As a relationship grows deeper,
+          there are patterns worth paying attention to.
+          <br><br>
+
+          Looking beyond the surface of your chart,
+          we can bring several elements together
+          to explore patterns in your relationships
+          in greater detail.
+          <br><br>
+
+          One area to explore is
+          how these patterns may appear
+          as the distance between two people changes.
+          <br><br>
+
+          And the point that may be
+          easiest to overlook is...
+        </p>
+
+      </div>
+
+      <div class="story-lock">
+        &#128274;
+      </div>
+
+    </div>
+
+  </article>
+
+  <section class="paywall">
+
+
+
+    <div class="pay-copy">
+
+      <small>
+        COMPLETE READING
+      </small>
+
+      <div class="payment-emotion">
+
+        <p class="emotion">
+          "I wish I had known this sooner."
+        </p>
+
+        <p class="value">
+          Explore patterns that may repeat in love
+          and where misunderstandings may arise.<br>
+          Through your Four Pillars,
+          discover a reading created for you.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="lock-list" id="lockList">
+    </div>
+
+    <button
+      class="pay-button"
+      id="payButton"
+      type="button"
+    >
+      Continue My Love Reading
+    </button>
+
+    <div
+      id="visiblePrice"
+      style="
+        margin-top:14px;
+        text-align:center;
+        color:#a8afbd;
+        font-size:11px;
+        letter-spacing:.04em;
+      "
+    >
+      Full reading $9.80
+    </div>
+
+    <div class="payment-note">
+      Checkout is being prepared.</div>
+
+  </section>
+
+  <section
+    id="fullReadingResult"
+    style="
+      display:none;
+      margin-top:52px;
+      padding:34px 24px;
+      background:#0e162a;
+      border-left:2px solid #c9a85b;
+    "
+  >
+    <div
+      style="
+        color:#c9a85b;
+        font-size:10px;
+        letter-spacing:.16em;
+        margin-bottom:16px;
+      "
+    >
+      COMPLETE READING
+    </div>
+
+    <h2
+      style="
+        font-weight:500;
+        margin:0 0 24px;
+      "
+    >
+      Your Personal Reading
+    </h2>
+
+    <div
+      id="fullReadingBody"
+      style="
+        white-space:pre-wrap;
+        font-size:14px;
+        line-height:2.15;
+        color:rgba(255,255,255,.88);
+      "
+    ></div>
+
+    <div
+      style="
+        margin-top:30px;
+        color:#6f7788;
+        font-size:10px;
+        line-height:1.8;
+      "
+    >
+      This reading is generated using AI and traditional
+      Four Pillars data.
+      It does not replace professional medical, legal,
+      or financial advice.
+    </div>
+  </section>
+
+</section>
+
+</div>
+
+<script>
+
+/* CATEGORY CONFIG */
+
+const CONFIG = {
+
+  love:{
+    kicker:"LOVE & CONNECTION",
+    title:"Love & Relationships",
+    intro:"Explore the elements of your chart connected to love and relationships.",
+    button:"Get Your Free Love Preview",
+    analysis:"Reviewing relationship patterns",
+    result:"Your love preview is ready.",
+    image:"images/theme/money.png",
+    locks:[
+      "Patterns that may appear in love",
+      "Potential points of misunderstanding",
+      "Your current major cycle and relationships",
+      "Your relationship theme this year"
+    ]
+  },
+
+  work:{
+    kicker:"WORK & CAREER",
+    title:"Work & Career",
+    intro:"Explore the elements of your chart connected to work and career.",
+    button:"Get Your Free Career Preview",
+    analysis:"Reviewing career patterns",
+    result:"Your career preview is ready.",
+    image:"images/theme/love.png",
+    locks:[
+      "Strengths you can use at work",
+      "Your working patterns",
+      "Your current major cycle and career",
+      "Your career theme this year"
+    ]
+  },
+
+  money:{
+    kicker:"MONEY & VALUE",
+    title:"Money",
+    intro:"Explore the elements of your chart connected to money and values.",
+    button:"Get Your Free Money Preview",
+    analysis:"Reviewing your money patterns",
+    result:"Your money preview is ready.",
+    image:"images/theme/work.png",
+    locks:[
+      "Your relationship with money",
+      "Your approach to managing resources",
+      "Your current cycle and finances",
+      "Your money theme this year"
+    ]
+  },
+
+  business:{
+    kicker:"BUSINESS",
+    title:"Business & Independence",
+    intro:"Explore the elements of your chart connected to business and independence.",
+    button:"Get Your Free Business Preview",
+    analysis:"Reviewing your business patterns",
+    result:"Your business preview is ready.",
+    image:"images/hero-main.png",
+    locks:[
+      "Strengths you can bring to business",
+      "Patterns that may emerge in independent work",
+      "Your current cycle and business",
+      "Your business theme this year"
+    ]
+  },
+
+  year:{
+    kicker:"NEW YEAR FORTUNE",
+    title:(function () {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        year: "numeric", month: "numeric"
+      }).formatToParts(new Date());
+      const year = Number(parts.find(p => p.type === "year").value);
+      const month = Number(parts.find(p => p.type === "month").value);
+      return (year + (month >= 7 ? 1 : 0)) + " New Year Reading";
+    })(),
+    intro:"Explore the year ahead through your Four Pillars and annual cycle.",
+    button:"Get Your Free New Year Preview",
+    analysis:"Reviewing your annual cycle",
+    result:"New Year Reading",
+    image:"images/theme/life-cycle.png",
+    locks:[
+      "Your major themes for the year",
+      "Areas where change may appear",
+      "Career, relationships, and finances",
+      "A reading for the year ahead"
+    ]
+  },
+
+  life:{
+    kicker:"LIFE CYCLE",
+    title:"Life & Major Cycles",
+    intro:"Explore the longer-term cycles shown in your chart.",
+    button:"Get Your Free Life Preview",
+    analysis:"Reviewing your major cycles",
+    result:"Your life preview is ready.",
+    image:"images/theme/life-cycle.png",
+    locks:[
+      "The major cycles of your life",
+      "Themes across ten-year cycles",
+      "Your current season of life",
+      "The path ahead"
+    ]
+  },
+
+  full:{
+    kicker:"COMPLETE READING",
+    title:"Lifetime Reading",
+    intro:"Explore your chart, Five Elements, and life cycles together.",
+    button:"Get Your Free Preview",
+    analysis:"Reviewing your complete chart",
+    result:"Your Four Pillars preview is ready.",
+    image:"images/theme/business.png",
+    locks:[
+      "Your traits and inner patterns",
+      "Love, work, and money",
+      "Your major and annual cycles",
+      "Your DESTINY CODE reading"
+    ]
+  }
+
+};
+
+/* DESTINY CODE RUNTIME CONFIG */
+
+const DESTINY_LOCAL =
+  location.hostname === "localhost" ||
+  location.hostname === "127.0.0.1";
+
+const DESTINY = {
+  apiBase:
+    window.DESTINY_API_BASE ||
+    (DESTINY_LOCAL ? "http://127.0.0.1:8770" : "")
+};
+
+
+
+function destinyRequireApi() {
+  if (!DESTINY.apiBase) {
+    throw new Error(
+      "HTTPS API endpoint is not configured"
+    );
+  }
+
+  if (
+    !DESTINY_LOCAL &&
+    !DESTINY.apiBase.startsWith("https://")
+  ) {
+    throw new Error(
+      "Public site requires HTTPS API"
+    );
+  }
+
+  return DESTINY.apiBase.replace(/\/$/, "");
+}
+
+
+/* PRODUCT CODE NORMALIZATION */
+
+const PRODUCT_ALIAS = {
+  love:"love",
+  money:"money",
+  business:"business",
+  career:"career",
+  work:"career",
+  year2027:"year2027",
+  year:"year2027",
+  full:"full",
+  life:"full"
+};
+
+const LAYOUT_BY_PRODUCT = {
+  love:"love",
+  money:"money",
+  business:"business",
+  career:"work",
+  year2027:"year",
+  full:"full"
+};
+
+const SALEABLE_PRODUCTS = {
+  love:true, money:true, business:true, career:true, year2027:true, full:true
+};
+
+const PRODUCT_PRICES = {
+  love:980,
+  money:980,
+  business:980,
+  career:980,
+  year2027:1980,
+  full:4980
+};
+
+const params =
+  new URLSearchParams(
+    location.search
+  );
+
+const requested =
+  (params.get("category")
+    || params.get("type")
+    || "love")
+    .trim()
+    .toLowerCase();
+
+const PRODUCT_CODE =
+  PRODUCT_ALIAS[requested] || "love";
+
+const PRODUCT_SALEABLE =
+  SALEABLE_PRODUCTS[PRODUCT_CODE] === true;
+
+let type =
+  LAYOUT_BY_PRODUCT[PRODUCT_CODE] || "love";
+
+if(!CONFIG[type]){
+  type="love";
+}
+
+const C =
+  CONFIG[type];
+
+
+/* CATEGORY APPLY */
+
+/*
+ * Product availability and displayed price.
+ * Server-side product validation remains authoritative.
+ */
+const payButton =
+  document.getElementById("payButton");
+
+const visiblePrice =
+  document.getElementById("visiblePrice");
+
+if (visiblePrice) {
+  const price =
+    PRODUCT_PRICES[PRODUCT_CODE];
+
+  visiblePrice.textContent =
+    "Full reading $" + (price / 100).toFixed(2);
+}
+
+if (!PRODUCT_SALEABLE && payButton) {
+  payButton.disabled = true;
+  payButton.textContent = "Coming soon";
+  payButton.setAttribute(
+    "aria-disabled",
+    "true"
+  );
+  payButton.style.opacity = "0.55";
+  payButton.style.cursor = "not-allowed";
+}
+
+document.title =
+  C.title + " | DESTINY CODE";
+
+document.getElementById(
+  "kicker"
+).textContent =
+  C.kicker;
+
+document.getElementById(
+  "title"
+).textContent =
+  C.title;
+
+document.getElementById(
+  "introText"
+).textContent =
+  C.intro;
+
+document.getElementById(
+  "submitButton"
+).textContent =
+  C.button;
+
+/* STEP 96-E: unreleased product UI */
+const previewSubmitButton =
+  document.getElementById("submitButton");
+
+if (!PRODUCT_SALEABLE) {
+  previewSubmitButton.disabled = true;
+  previewSubmitButton.textContent = "Coming soon";
+  previewSubmitButton.setAttribute("aria-disabled", "true");
+
+  const quickGuide = document.querySelector(".quick");
+  if (quickGuide) {
+    quickGuide.textContent = "Coming soon";
+  }
+}
+
+
+document.getElementById(
+  "categoryAnalysis"
+).textContent =
+  C.analysis;
+
+document.getElementById(
+  "resultTitle"
+).textContent =
+  C.result;
+
+document.getElementById(
+  "themeImage"
+).src =
+  C.image;
+
+
+/* LOCK LIST */
+
+const lockList =
+  document.getElementById(
+    "lockList"
+  );
+
+C.locks.forEach(function(text){
+
+  const row =
+    document.createElement(
+      "div"
+    );
+
+  row.className =
+    "lock-item";
+
+  row.innerHTML =
+    '<span class="lock">🔒</span>' +
+    '<span></span>';
+
+  row.lastElementChild.textContent =
+    text;
+
+  lockList.appendChild(row);
+
+});
+
+
+/* SELECT OPTIONS */
+
+const month =
+  document.getElementById("month");
+
+const day =
+  document.getElementById("day");
+
+const hour =
+  document.getElementById("hour");
+
+const minute =
+  document.getElementById("minute");
+
+for(let i=1;i<=12;i++){
+
+  const o =
+    document.createElement("option");
+
+  o.value=i;
+  o.textContent=String(i);
+
+  month.appendChild(o);
+}
+
+for(let i=1;i<=31;i++){
+
+  const o =
+    document.createElement("option");
+
+  o.value=i;
+  o.textContent=String(i);
+
+  day.appendChild(o);
+}
+
+for(let i=0;i<=23;i++){
+
+  const o =
+    document.createElement("option");
+
+  o.value=i;
+
+  o.textContent =
+    String(i).padStart(2,"0")
+    +" ";
+
+  hour.appendChild(o);
+}
+
+for(let i=0;i<=59;i++){
+
+  const o =
+    document.createElement("option");
+
+  o.value=i;
+
+  o.textContent =
+    String(i).padStart(2,"0")
+    +" ";
+
+  minute.appendChild(o);
+}
+
+
+/* UNKNOWN TIME */
+
+const unknown =
+  document.getElementById(
+    "unknownTime"
+  );
+
+unknown.addEventListener(
+  "change",
+  function(){
+
+    hour.disabled =
+      this.checked;
+
+    minute.disabled =
+      this.checked;
+
+    if(this.checked){
+      hour.value="";
+      minute.value="";
+    }
+  }
+);
+
+
+/* VALIDATE */
+
+function validBirthDate(
+  y,
+  m,
+  d
+){
+
+  const dt =
+    new Date(
+      Number(y),
+      Number(m)-1,
+      Number(d)
+    );
+
+  return (
+    dt.getFullYear() === Number(y)
+    &&
+    dt.getMonth() === Number(m)-1
+    &&
+    dt.getDate() === Number(d)
+  );
+}
+
+
+/* ANALYSIS ANIMATION */
+
+function runAnalysis(){
+
+  const steps=[
+    ["step1","state1"],
+    ["step2","state2"],
+    ["step3","state3"],
+    ["step4","state4"]
+  ];
+
+  steps.forEach(
+    function(pair,index){
+
+      setTimeout(
+        function(){
+
+          const step =
+            document.getElementById(
+              pair[0]
+            );
+
+          const state =
+            document.getElementById(
+              pair[1]
+            );
+
+          step.classList.add(
+            "active"
+          );
+
+          state.textContent="···";
+
+        },
+        index*550
+      );
+
+      setTimeout(
+        function(){
+
+          const step =
+            document.getElementById(
+              pair[0]
+            );
+
+          const state =
+            document.getElementById(
+              pair[1]
+            );
+
+          step.classList.remove(
+            "active"
+          );
+
+          step.classList.add(
+            "done"
+          );
+
+          state.textContent="✓";
+
+        },
+        index*550+500
+      );
+
+    }
+  );
+
+  /*
+   * Result is shown only after
+   * the real Calculation API succeeds.
+   */
+}
+
+
+/* REAL CALCULATION API */
+
+
+async function calculateSaju(payload) {
+  const productMap = {
+    love: "LOVE", LOVE: "LOVE", LOVE_980: "LOVE",
+    business: "BUSINESS", BUSINESS: "BUSINESS", BUSINESS_980: "BUSINESS",
+    career: "WORK_980", WORK_980: "WORK_980",
+    money: "MONEY", MONEY: "MONEY", MONEY_980: "MONEY",
+    year2027: "NEW_YEAR", NEW_YEAR: "NEW_YEAR", NEW_YEAR_1980: "NEW_YEAR",
+    full: "LIFETIME", LIFETIME: "LIFETIME", LIFETIME_4980: "LIFETIME"
+  };
+
+  const product = productMap[PRODUCT_CODE];
+  if (!product) throw new Error("Unsupported product");
+
+  const request = {
+    product: product,
+    year: payload.year,
+    month: payload.month,
+    day: payload.day,
+    gender: payload.gender,
+    time_unknown: payload.birth_time_unknown === true,
+    hour: payload.birth_time_unknown ? null : payload.hour,
+    minute: payload.birth_time_unknown ? null : payload.minute
+  };
+
+  const response = await fetch("/en/api/preview", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(request)
+  });
+  if (!response.ok) throw new Error("Preview unavailable");
+
+  const data = await response.json();
+  if (!data.ok || data.product !== product ||
+      !data.day_master || !data.five_elements ||
+      typeof data.birth_display !== "string") {
+    throw new Error("Invalid preview response");
+  }
+  return data;
+}
+
+/* APPLY REAL FACTS */
+
+function applyCalculation(
+  data
+){
+  const result = document.getElementById("result");
+  if (!result) throw new Error("Result container missing");
+  let birthDisplay = document.getElementById("englishBirthDisplay");
+  if (!birthDisplay) {
+    birthDisplay = document.createElement("p");
+    birthDisplay.id = "englishBirthDisplay";
+    birthDisplay.style.textAlign = "center";
+    birthDisplay.style.margin = "16px auto";
+    result.prepend(birthDisplay);
+  }
+  birthDisplay.textContent = "Birth details: " + data.birth_display;
+
+
+  /*
+   * Day Master
+   */
+
+  const dayMaster =
+    data
+    .day_master
+    .stem
+    .hanja;
+
+  document.getElementById(
+    "dayMaster"
+  ).textContent =
+    dayMaster;
+
+
+  /*
+   * Five Elements
+   *
+   * IMPORTANT:
+   * This is visible eight-character
+   * distribution, NOT strength.
+   */
+
+  document.getElementById(
+    "fiveElements"
+  ).textContent =
+    data
+    .five_elements
+    .display;
+
+
+  /*
+   * Current Major Luck
+   */
+
+  const major =
+    data.current_major_luck;
+
+  let majorText = data.birth_time_unknown ? "Unavailable when birth time is unknown" : "Not available";
+
+  if(major){
+
+    majorText =
+      major.ganzhi
+      +
+      " "
+      +
+      major.start_year
+      +
+      "–"
+      +
+      major.end_year;
+  }
+
+  document.getElementById(
+    "majorLuck"
+  ).textContent =
+    majorText;
+}
+
+
+/* SHOW RESULT */
+
+
+function showResult(){
+
+  document.getElementById(
+    "analysis"
+  ).classList.remove(
+    "active"
+  );
+
+  document.getElementById(
+    "result"
+  ).classList.add(
+    "active"
+  );
+
+  /*
+   * PRE-PAYMENT:
+   * Calculation facts only.
+   * No LLM call.
+   */
+  const calc =
+    window.destinyCalculation;
+
+  if (calc) {
+
+    const dm =
+      (
+        calc.day_master &&
+        calc.day_master.stem
+      )
+      ? (
+          calc.day_master
+              .stem
+              .hanja || ""
+        )
+      : "";
+
+    const major =
+      calc.current_major_luck
+      || {};
+
+    const h1 =
+      document.getElementById(
+        "hookLine1"
+      );
+
+    const h2 =
+      document.getElementById(
+        "hookLine2"
+      );
+
+    const h3 =
+      document.getElementById(
+        "hookLine3"
+      );
+
+    const h4 =
+      document.getElementById(
+        "hookLine4"
+      );
+
+    if (h1) {
+      h1.textContent =
+        "Your Four Pillars preview is ready.";
+    }
+
+    if (h2) {
+      h2.textContent =
+        "Your Day Master is " +
+        dm +
+        ". Your Five Elements have been reviewed." + (calc.current_major_luck ? " Your current major cycle is also available." : "");
+    }
+
+    if (h3) {
+      h3.textContent =
+        "The full reading brings together elements of your chart " +
+        "to explore this theme personally.";
+    }
+
+    if (h4) {
+      h4.textContent =
+        "Continue with the full reading.";
+    }
+
+    // LOCAL_LOVE_PREVIEW: reuse the existing server preview.
+    if (
+
+      typeof calc.localPreviewText === "string" &&
+      calc.localPreviewText.trim()
+    ) {
+      if (h1) h1.textContent = C.title;
+
+      if (h2) h2.textContent = calc.localPreviewText.trim();
+      if (PRODUCT_CODE !== "love" && window.applyLocalStoryVariant) {
+        window.applyLocalStoryVariant(PRODUCT_CODE, calc);
+      }
+
+      if (h3) h3.textContent = "";
+      if (h4) h4.textContent = "";
+    }
+
+
+    const payButton =
+      document.getElementById(
+        "payButton"
+      );
+
+    if (payButton) {
+      payButton.disabled = !PRODUCT_SALEABLE;
+    }
+  }
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+}
+
+
+/* SUBMIT */
+
+document.getElementById(
+  "birthForm"
+).addEventListener(
+  "submit",
+  async function(e){
+
+    e.preventDefault();
+
+    const y =
+      document.getElementById(
+        "year"
+      ).value;
+
+    const m =
+      month.value;
+
+    const d =
+      day.value;
+
+    const place =
+      document.getElementById(
+        "birthPlace"
+      ).value.trim();
+
+    const gender =
+      document.querySelector(
+        'input[name="gender"]:checked'
+      );
+
+    if(
+      !y ||
+      !m ||
+      !d ||
+
+      !gender
+    ){
+      alert(
+        "Please complete the required fields."
+      );
+      return;
+    }
+
+    if(!validBirthDate(y,m,d)){
+      alert(
+        "Please enter a valid birth date."
+      );
+      return;
+    }
+
+    if(
+      !unknown.checked
+      &&
+      (
+        hour.value === ""
+        ||
+        minute.value === ""
+      )
+    ){
+      alert(
+        "Enter your birth time or select that you do not know it."
+      );
+      return;
+    }
+
+    /*
+     * Store only temporarily in browser memory.
+     * Real API connection comes next.
+     */
+
+    window.destinyBirthInput={
+      year:Number(y),
+      month:Number(m),
+      day:Number(d),
+      gender:gender.value,
+      birth_time_unknown:
+        unknown.checked,
+      hour:
+        unknown.checked
+        ? null
+        : Number(hour.value),
+      minute:
+        unknown.checked
+        ? null
+        : Number(minute.value),
+
+      reading_type:type
+    };
+
+    document.getElementById(
+      "entry"
+    ).style.display="none";
+
+    document.getElementById(
+      "analysis"
+    ).classList.add(
+      "active"
+    );
+
+    window.scrollTo({
+      top:0,
+      behavior:"auto"
+    });
+
+    runAnalysis();
+
+    try{
+
+      const calculation =
+        await calculateSaju(
+          window.destinyBirthInput
+        );
+
+      window.destinyCalculation =
+        calculation;
+
+      /*
+       * Keep a short minimum
+       * animation duration.
+       */
+
+      await new Promise(
+        function(resolve){
+          setTimeout(
+            resolve,
+            2800
+          );
+        }
+      );
+
+      applyCalculation(
+        calculation
+      );
+
+      showResult();
+
+    }
+    catch(error){
+
+      console.error(
+        error
+      );
+
+      document.getElementById(
+        "analysis"
+      ).classList.remove(
+        "active"
+      );
+
+      document.getElementById(
+        "entry"
+      ).style.display =
+        "block";
+
+      alert(
+        "We could not calculate your chart. Please check your birth details."
+      );
+    }
+
+  }
+);
+
+
+
+
+let destinyCurrentOrderId = null;
+let destinyCheckoutBusy = false;
+
+function destinyPaymentMessage(text) {
+  const section = document.getElementById("fullReadingResult");
+  const body = document.getElementById("fullReadingBody");
+
+  if (!section || !body) return;
+
+  body.textContent = "";
+
+  const p = document.createElement("p");
+  p.textContent = text;
+  p.style.lineHeight = "2";
+  p.style.textAlign = "center";
+
+  body.appendChild(p);
+  section.style.display = "block";
+
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+
+
+
+function destinyAskCustomerEmail() {
+  const email = window.prompt(
+    "Enter the email address where you would like to receive your reading."
+  );
+
+  if (email === null) return null;
+
+  const cleaned = email.trim();
+
+  if (
+    !cleaned ||
+    cleaned.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)
+  ) {
+    alert("Please enter a valid email address.");
+    return null;
+  }
+
+  return cleaned;
+}
+
+let destinyLoveConfirmedStartYear = null;
+let destinyLoveServerStartYear = null;
+
+function destinyLoveJstStartYear() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+
+    year: "numeric",
+    month: "numeric"
+  }).formatToParts(new Date());
+
+  const year = Number(parts.find(p => p.type === "year").value);
+  const month = Number(parts.find(p => p.type === "month").value);
+  if (!Number.isInteger(year) || month < 1 || month > 12) {
+    throw new Error("Cannot determine forecast period");
+  }
+  return year + (month >= 9 ? 1 : 0);
+}
+
+function destinyLoveShowPeriod(startYear) {
+  const section = document.getElementById("fullReadingResult");
+  if (!section) throw new Error("Payment section not found");
+
+  let box = document.getElementById("destinyLovePeriodConfirm");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "destinyLovePeriodConfirm";
+    box.style.cssText = "margin:16px 0;padding:14px;border:1px solid #c8a75d;border-radius:8px";
+
+    const period = document.createElement("p");
+    period.id = "destinyLovePeriodText";
+    box.appendChild(period);
+
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = "destinyLovePeriodCheckbox";
+    label.appendChild(checkbox);
+    label.appendChild(document.createTextNode(
+      " I have reviewed the reading period above."
+    ));
+    box.appendChild(label);
+    section.prepend(box);
+  }
+
+  document.getElementById("destinyLovePeriodText").textContent =
+    "Future reading period: " +
+    startYear + " - " + (startYear + 2);
+  document.getElementById("destinyLovePeriodCheckbox").checked = false;
+  destinyLoveConfirmedStartYear = startYear;
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+
+
+
+
+
+</script>
+
+
+<script id="birthPlaceSimpleScript">
+(function(){
+  function syncBirthPlace(){
+    var s=document.querySelector('input[name="birthPlaceGroup"]:checked');
+    var h=document.getElementById("birthPlace");
+    if(s&&h){h.value=s.value;}
+  }
+  document.addEventListener("change",function(e){
+    if(e.target&&e.target.name==="birthPlaceGroup"){syncBirthPlace();}
+  });
+  document.addEventListener("DOMContentLoaded",syncBirthPlace);
+})();
+</script>
+
+
+
+<!-- LOCAL_YEAR_IMAGE_SIZE_FIX -->
+<style>
+  .theme-image.local-year-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 3;
+    max-height: 430px;
+    object-fit: cover;
+    object-position: center 35%;
+    background: #080e1d;
+  }
+</style>
+<script>
+  if (PRODUCT_CODE === "year2027") {
+    const yearImage = document.getElementById("themeImage");
+    if (yearImage) {
+      yearImage.classList.add("local-year-image");
+      yearImage.src = "images/theme/life-cycle2.png";
+    }
+  }
+</script>
+
+
+
+
+
+<script id="local-product-fade-and-intro">
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof PRODUCT_CODE === "undefined" || PRODUCT_CODE === "love") return;
+
+  const copy = {
+    business: {
+      story: [
+        "There is one more thing to consider.",
+        "In business, what you do well may not always become a strength on its own.",
+        "How you share your abilities, and with whom, can change their impact.",
+        "When making use of your abilities, one thing to consider is...",
+        "As you consider your next step, what might be easy to overlook?"
+      ],
+      intro: "Explore your business strengths and themes for independent work through your Four Pillars.",
+      button: "Continue My Business Reading"
+    },
+    career: {
+      story: [
+        "There is one more thing to consider.",
+        "What you do well and what others expect at work may not always match.",
+        "Your environment and responsibilities can shape how your strengths appear.",
+        "When considering a way of working that suits you, look at...",
+        "In your next decision, what might be easy to overlook?"
+      ],
+      intro: "Explore your career strengths and working style through your Four Pillars.",
+      button: "Continue My Career Reading"
+    },
+    money: {
+      story: [
+        "There is one more thing to consider.",
+        "Your relationship with money includes what you earn, spend, and keep.",
+        "A choice that suits you can feel different from one that puts you under strain.",
+        "As you reflect on your relationship with money, consider...",
+        "In everyday choices, what might be easy to overlook?"
+      ],
+      intro: "Explore your relationship with money, income, and spending through your Four Pillars.",
+      button: "Continue My Money Reading"
+    },
+    year2027: {
+      story: [
+        "There is one more thing to consider.",
+        "The themes of a year may appear differently depending on your choices.",
+        "Your chart and annual cycle can offer themes for reflection.",
+        "To approach the year in your own way, consider...",
+        "Within that flow, what might be easy to overlook?"
+      ],
+      intro: "Explore the year's themes through your Four Pillars and annual cycle.",
+      button: "Continue My New Year Reading"
+    },
+    full: {
+      story: [
+        "There is one more thing to consider.",
+        "Your birth chart does not determine every part of your life.",
+        "Your environment and choices can shape how your qualities develop.",
+        "As you consider your journey and the path ahead, look at...",
+        "When reflecting on your life, what might be easy to overlook?"
+      ],
+      intro: "Explore your qualities and life journey through your Four Pillars.",
+      button: "Continue My Lifetime Reading"
+    }
+  };
+
+  const item = copy[PRODUCT_CODE];
+  if (!item) return;
+
+  const story = document.querySelector(".story-open-loop p");
+  const intro = document.querySelector(".payment-emotion .value");
+  const button = document.getElementById("payButton");
+
+  if (story) {
+    story.textContent = item.story.join("\n\n");
+    story.style.whiteSpace = "pre-line";
+  }
+  if (intro) intro.textContent = item.intro;
+
+  // Respect the existing product availability gate.
+  if (button && typeof PRODUCT_SALEABLE !== "undefined" && PRODUCT_SALEABLE) {
+    button.textContent = item.button;
+  }
+});
+</script>
+
+
+<script id="local-five-story-variants">
+(function () {
+  const variants = {
+    business: [
+      [
+        "In business, what you do well may not always become a strength on its own.",
+        "How you share your abilities, and with whom, can change their impact.",
+        "As you consider a business that feels true to you, look at..."
+      ],
+      [
+        "When starting something new, enthusiasm alone may not reveal everything.",
+        "It also helps to pair your strengths with a sustainable approach.",
+        "Before choosing your next step, consider..."
+      ],
+      [
+        "A business idea can look different when you share it with others.",
+        "The key may be expressing your values in a way others understand.",
+        "To make use of those strengths, consider..."
+      ],
+      [
+        "Making a big move is not the only way to build a business.",
+        "Balancing steady progress with change matters too.",
+        "As you consider your direction, look at..."
+      ],
+      [
+        "The right business for you may not resemble someone else's success.",
+        "Consider the conditions that help you keep doing what you do well.",
+        "In the choices ahead, do not overlook..."
+      ]
+    ],
+    career: [
+      [
+        "Your strengths and the role others expect at work may not always match.",
+        "Your environment and responsibilities can change how your strengths appear.",
+        "As you consider a working style that suits you, look at..."
+      ],
+      [
+        "A change of place or role can offer a new perspective.",
+        "Reflect on the situations where your strengths come naturally.",
+        "As you consider your next choice, what matters is..."
+      ],
+      [
+        "Career strengths do not always show up as visible achievements.",
+        "Things you do naturally may be valuable support for others.",
+        "To bring out that strength, consider..."
+      ],
+      [
+        "You may value both change and the stability you have now.",
+        "Before choosing one or the other, explore what balance suits you.",
+        "When finding that balance, consider..."
+      ],
+      [
+        "The tasks themselves are only one part of finding suitable work.",
+        "Relationships and an environment that respects your pace matter too.",
+        "As you consider your working life ahead, do not overlook..."
+      ]
+    ],
+    money: [
+      [
+        "Your relationship with money includes what you earn, spend, and keep.",
+        "Choices that suit your circumstances may feel different from those that strain them.",
+        "As you reflect on your relationship with money, consider..."
+      ],
+      [
+        "Your spending choices can reflect what matters to you.",
+        "You can find your own pace for both saving and enjoyment.",
+        "When considering that balance, look at..."
+      ],
+      [
+        "Income alone does not tell the whole story of your relationship with money.",
+        "Consider your daily choices and the habits that help you feel secure.",
+        "As you find an approach that works for you, consider..."
+      ],
+      [
+        "Preparing for the future and enjoying the present can coexist.",
+        "Knowing your priorities can help guide your choices about money.",
+        "One point not to overlook is..."
+      ],
+      [
+        "The same amount can bring different satisfaction depending on how it is used.",
+        "Consider your strengths alongside your priorities in daily life.",
+        "For your relationship with money going forward, consider..."
+      ]
+    ],
+    year2027: [
+      [
+        "The themes of a year do not appear the same way for everyone.",
+        "Your chart and annual cycle can offer themes for reflection.",
+        "To approach the year in your own way, consider..."
+      ],
+      [
+        "A new year can be a time to review what you have as well as begin something new.",
+        "Consider how the year's themes relate to your own qualities.",
+        "As you consider your choices for the year, look at..."
+      ],
+      [
+        "Your priorities can shape how you experience the year's themes.",
+        "Start by considering both your own pace and the themes of the year.",
+        "One point to pay special attention to is..."
+      ],
+      [
+        "Throughout the year, there can be time for action and time to regroup.",
+        "Understanding your tendencies can help you reflect on each cycle.",
+        "As you enter the year, do not overlook..."
+      ],
+      [
+        "The year's themes are prompts for reflection, not fixed outcomes.",
+        "Consider the year's cycle alongside what matters most to you.",
+        "Looking ahead, consider..."
+      ]
+    ],
+    full: [
+      [
+        "Your birth chart does not determine every part of your life.",
+        "Your environment and choices can shape how your qualities develop.",
+        "As you consider your journey and the path ahead, look at..."
+      ],
+      [
+        "Something you take for granted may be one of your strengths.",
+        "Looking back at your choices can reveal what you have valued.",
+        "As you consider your path ahead, look at..."
+      ],
+      [
+        "No single event determines the course of your life.",
+        "Knowing your tendencies can help you reflect on your next choice.",
+        "When making use of your strengths, consider..."
+      ],
+      [
+        "What mattered in the past may differ from what matters to you now.",
+        "Consider what you carry with you and what you want to develop.",
+        "As you consider your own path, what matters is..."
+      ],
+      [
+        "Everyone has opportunities to use their strengths at their own pace.",
+        "Understanding your qualities can offer perspective on the past and future choices.",
+        "As you look ahead, do not overlook..."
+      ]
+    ]
+  };
+
+  const stems = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+
+  window.applyLocalStoryVariant = function (product, calc) {
+    const stem = calc && calc.day_master &&
+                 calc.day_master.stem && calc.day_master.stem.hanja;
+    const index = stems.indexOf(stem);
+    const choices = variants[product];
+    const target = document.querySelector(".story-open-loop p");
+
+    if (index < 0 || !choices || choices.length !== 5 || !target) return;
+
+    const story = choices[index % 5];
+    target.textContent = [
+      "There is one more thing to consider.",
+      story[0],
+      story[1],
+      story[2],
+      "And the point that may be easy to overlook is..."
+    ].join("\n\n");
+    target.style.whiteSpace = "pre-line";
+  };
+})();
+</script>
+
+<!-- LOCAL-8811-PREMIUM-COMPLETION-START -->
+<style>
+html.local-premium-completion {
+  min-height: 100%;
+  background: #080e1c;
+}
+html.local-premium-completion body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(43, 58, 92, .44), transparent 55%),
+    linear-gradient(155deg, #0c1426 0%, #080e1c 65%, #060b16 100%) !important;
+}
+html.local-premium-completion #fullReadingResult {
+  box-sizing: border-box !important;
+  width: calc(100% - 36px) !important;
+  max-width: 680px !important;
+  margin: clamp(70px, 14vh, 150px) auto 50px !important;
+  padding: clamp(34px, 6vw, 62px) clamp(25px, 6vw, 60px) !important;
+  border: 1px solid rgba(203, 171, 102, .48) !important;
+  border-radius: 4px !important;
+  background: linear-gradient(145deg, rgba(21, 32, 55, .98), rgba(12, 21, 39, .98)) !important;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 235, 186, .06) !important;
+  color: #f3f0e9 !important;
+  text-align: center !important;
+}
+html.local-premium-completion #fullReadingResult::before {
+  content: "\2727";
+  display: block;
+  margin: 0 auto 23px;
+  color: #d8bc7a;
+  font-size: 32px;
+  line-height: 1;
+}
+html.local-premium-completion #fullReadingResult h1,
+html.local-premium-completion #fullReadingResult h2,
+html.local-premium-completion #fullReadingResult h3 {
+  color: #f8f3e7 !important;
+  letter-spacing: .08em;
+  line-height: 1.6;
+  margin: 18px 0 24px !important;
+}
+html.local-premium-completion #fullReadingBody {
+  margin: 0 auto;
+  padding: 24px 0;
+  border-top: 1px solid rgba(203, 171, 102, .27);
+  border-bottom: 1px solid rgba(203, 171, 102, .27);
+  line-height: 2;
+}
+html.local-premium-completion #fullReadingBody p {
+  margin: 0 !important;
+  color: #eee9df !important;
+  font-size: clamp(14px, 1.5vw, 16px) !important;
+  line-height: 2 !important;
+  letter-spacing: .03em;
+}
+html.local-premium-completion #fullReadingResult small {
+  display: block;
+  margin-top: 26px;
+  color: #a8b0be !important;
+  line-height: 1.8;
+}
+</style>
+<!-- LOCAL-8811-PREMIUM-COMPLETION-END -->
+
+<!-- LOCAL-8812-HOME-LINK -->
+
+
+<!-- DESTINY_SANDBOX_INJECTION_STAGE_V1 -->
+
+
+
+<script>
+/* CONSENT_SUCCESS_DISPLAY_20261120_V1 */
+(function () {
+  "use strict";
+
+  const paymentOld = "Payment confirmed. Your reading will be prepared and emailed to you.";
+  const paymentNew = "Payment confirmed. Your reading is being prepared and will be emailed when complete.";
+  const successOld = "Thank you for signing up.";
+  const successNew = "Your signup is complete.";
+  const buttonText = "Receive by email";
+  const noticeText = "Signup is optional";
+
+  function update() {
+    if (!document.body) return;
+    const walker = document.createTreeWalker(
+      document.body, NodeFilter.SHOW_TEXT
+  );
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (!parent || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(parent.tagName)) continue;
+      if (node.nodeValue.includes(paymentOld)) {
+        node.nodeValue = node.nodeValue.replace(paymentOld, paymentNew);
+      }
+    }
+
+    for (const node of nodes) {
+      if (!node.nodeValue.includes(successOld)) continue;
+      let box = node.parentElement;
+      while (box && box !== document.body) {
+        const checkbox = box.querySelector('input[type="checkbox"]');
+        const buttons = Array.from(box.querySelectorAll("button"));
+        const button = buttons.find(b => b.textContent.trim() === buttonText);
+        if (checkbox && button) {
+          node.nodeValue = node.nodeValue.replace(successOld, successNew);
+          break;
+        }
+        box = box.parentElement;
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", update);
+  } else {
+    update();
+  }
+  new MutationObserver(update).observe(document.documentElement, {
+    subtree: true, childList: true, characterData: true
+  });
+})();
+</script>
+
+
+
+<!-- DODO SITE CHECKOUT STAGE: DISABLED -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const payButton = document.getElementById("payButton");
+  if (!payButton) return;
+
+  // ??? ?? ????? ???Dodo ??? ??? ??? ?? ??.
+  const CHECKOUT_CONNECTED = false;
+  let busy = false;
+
+  payButton.addEventListener("click", async function () {
+    if (busy) return;
+    if (!CHECKOUT_CONNECTED) {
+      alert("Checkout is being prepared.");
+      return;
+    }
+
+    busy = true;
+    const originalText = payButton.textContent;
+    try {
+      if (!window.destinyBirthInput) {
+        alert("Please enter your birth details first.");
+        return;
+      }
+
+      const product = typeof PRODUCT_CODE !== "undefined"
+        ? PRODUCT_CODE : "love";
+      const keyName = "destiny_en_checkout_" + product;
+      let key = localStorage.getItem(keyName);
+
+      if (key) {
+        let data = null;
+        let response = null;
+        try {
+          response = await fetch("/en/api/request-status", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({request_key: key})
+          });
+          data = await response.json();
+        } catch (_) {
+          // ?? ?? ??? ?? ??? ???? ??.
+        }
+
+        if (response && response.ok && data && data.ok &&
+            data.status === "paid") {
+          if (localStorage.getItem(keyName) !== key) {
+            alert("Your order information has changed. Please refresh the page.");
+            return;
+          }
+          if (!confirm(
+            "Your previous payment for this product has been confirmed.\nWould you like to make a new purchase?"
+          )) return;
+          if (localStorage.getItem(keyName) !== key) {
+            alert("Your order information has changed. Please refresh the page.");
+            return;
+          }
+          localStorage.removeItem(keyName);
+        } else {
+          if (!confirm(
+            "An error occurred on the payment screen.\nWould you like to start over?"
+          )) return;
+          if (localStorage.getItem(keyName) !== key) {
+            alert("Your order information has changed.");
+            return;
+          }
+          localStorage.setItem(keyName + "_previous_" + key, key);
+          localStorage.removeItem(keyName);
+        }
+      }
+      const status = {
+        set textContent(value) { destinyPaymentMessage(value); }
+      };
+    const enteredEmail = await new Promise(function (resolve) {
+      const backdrop = document.createElement("div");
+      backdrop.style.cssText =
+        "position:fixed;inset:0;background:rgba(0,0,0,.75);" +
+        "display:flex;align-items:center;justify-content:center;" +
+        "padding:20px;z-index:2147483647;";
+
+      const dialog = document.createElement("div");
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-labelledby", "customerEmailDialogTitle");
+      dialog.style.cssText =
+        "box-sizing:border-box;width:100%;max-width:440px;" +
+        "background:#101a30;border:1px solid #c9a85b;" +
+        "border-radius:8px;padding:24px;color:#fff;" +
+        "box-shadow:0 12px 40px rgba(0,0,0,.5);";
+
+      const title = document.createElement("h2");
+      title.id = "customerEmailDialogTitle";
+      title.style.cssText = "margin:0 0 16px;font-size:20px;color:#e5cf96";
+      title.textContent = "Where should we send your reading?";
+
+      const label = document.createElement("label");
+      label.htmlFor = "customerEmailDialogInput";
+      label.style.cssText = "display:block;margin-bottom:8px;font-weight:bold";
+      label.textContent = "Email address (required)";
+
+      const input = document.createElement("input");
+      input.id = "customerEmailDialogInput";
+      input.type = "email";
+      input.autocomplete = "email";
+      input.inputMode = "email";
+      input.maxLength = 254;
+      input.placeholder = "example@example.com";
+      input.style.cssText =
+        "box-sizing:border-box;width:100%;padding:14px;" +
+        "background:#fff;color:#111;border:2px solid #c9a85b;" +
+        "border-radius:4px;font-size:16px;";
+
+      const help = document.createElement("p");
+      help.style.cssText = "font-size:13px;line-height:1.6;color:#d7deea";
+      help.textContent = "Your reading will be delivered to this address.";
+
+      const actions = document.createElement("div");
+      actions.style.cssText =
+        "display:flex;gap:10px;justify-content:flex-end;margin-top:18px;";
+
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+      cancel.style.cssText =
+        "padding:10px 16px;border:1px solid #aaa;border-radius:4px;" +
+        "background:#263249;color:#fff;cursor:pointer;";
+
+      const next = document.createElement("button");
+      next.type = "button";
+      next.textContent = "Continue to confirmation";
+      next.style.cssText =
+        "padding:10px 16px;border:0;border-radius:4px;" +
+        "background:#dfc07b;color:#111;font-weight:bold;cursor:pointer;";
+
+      let finished = false;
+      const previousFocus = document.activeElement;
+      function finish(value) {
+        if (finished) return;
+        finished = true;
+        document.removeEventListener("keydown", onKey);
+        backdrop.remove();
+        if (previousFocus && previousFocus.focus) previousFocus.focus();
+        resolve(value);
+      }
+      function onKey(event) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          finish(null);
+        } else if (event.key === "Enter" && document.activeElement === input) {
+          event.preventDefault();
+          finish(input.value);
+        }
+      }
+
+      cancel.addEventListener("click", () => finish(null));
+      next.addEventListener("click", () => finish(input.value));
+      document.addEventListener("keydown", onKey);
+      actions.append(cancel, next);
+      dialog.append(title, label, input, help, actions);
+      backdrop.appendChild(dialog);
+      document.body.appendChild(backdrop);
+      input.focus();
+    });
+    if (enteredEmail === null) return;
+    const email = enteredEmail.trim();
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      status.textContent = "Please check the format of your email address.";
+      return;
+    }
+    if (!confirm("Is this the correct email address for your reading?\n\n" + email)) {
+      status.textContent = "Please confirm your email address before continuing.";
+      return;
+    }
+
+
+
+      const nameInput = document.getElementById("customerName");
+      const name = (nameInput ? nameInput.value : "").trim() || "Customer";
+      if (!window.crypto || !crypto.randomUUID) {
+        alert("Secure request key unavailable.");
+        return;
+      }
+
+      key = crypto.randomUUID();
+      localStorage.setItem(keyName, key);
+      payButton.disabled = true;
+      payButton.textContent = "Connecting to Secure Checkout...";
+
+      const response = await fetch("/en/api/checkout", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          request_key: key,
+          product: product,
+          customer_email: email,
+          customer_name: name,
+          birth: window.destinyBirthInput
+        })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok || !data.checkout_url) {
+        throw new Error("checkout not confirmed");
+      }
+
+      const url = new URL(data.checkout_url);
+      const host = url.hostname.toLowerCase();
+      if (url.protocol !== "https:" || url.port || url.username || url.password ||
+          !(host === "dodopayments.com" || host.endsWith(".dodopayments.com"))) {
+        throw new Error("unexpected approval host");
+      }
+      window.location.assign(url.href);
+    } catch (_) {
+      alert("Unable to start checkout at this moment.");
+    } finally {
+      busy = false;
+      payButton.disabled = false;
+      payButton.textContent = originalText;
+    }
+  });
+});
+</script>
+</body>
+</html>
