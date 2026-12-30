@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/en/api/checkout",
+      "destination": "https://sandbox-api.destiny-code.xyz/en/api/checkout"
+    },
+    {
+      "source": "/en/api/request-status",
+      "destination": "https://sandbox-api.destiny-code.xyz/en/api/request-status"
+    },
+    {
+      "source": "/en/complete",
+      "destination": "https://sandbox-api.destiny-code.xyz/en/complete"
+    },
+    {
       "source": "/all",
       "destination": "/all.html"
     },
