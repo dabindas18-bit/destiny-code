@@ -2794,7 +2794,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!payButton) return;
 
   // ??? ?? ????? ???Dodo ??? ??? ??? ?? ??.
-  const CHECKOUT_CONNECTED = false;
+  const CHECKOUT_CONNECTED = true;
   let busy = false;
 
   payButton.addEventListener("click", async function () {
@@ -2972,6 +2972,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       key = crypto.randomUUID();
       localStorage.setItem(keyName, key);
+      try { sessionStorage.setItem("destiny_en_checkout_request_key", key); } catch (_) {}
       payButton.disabled = true;
       payButton.textContent = "Connecting to Secure Checkout...";
 
