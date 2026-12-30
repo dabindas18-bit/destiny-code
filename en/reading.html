@@ -3014,6 +3014,16 @@ document.addEventListener("DOMContentLoaded", function () {
   const url = new URL(window.location.href);
   if (url.searchParams.get("checkout_return") !== "1") return;
 
+  const productCode = typeof PRODUCT_CODE === "string" ? PRODUCT_CODE : "";
+  const supportedProductCodes = new Set([
+    "love",
+    "business",
+    "career",
+    "money",
+    "year2027",
+    "full"
+  ]);
+
   const panel = document.createElement("section");
   panel.id = "checkoutReturnStatus";
   panel.setAttribute("role", "status");
@@ -3028,17 +3038,76 @@ document.addEventListener("DOMContentLoaded", function () {
   root.insertBefore(panel, root.firstChild);
 
   const payButton = document.getElementById("payButton");
-  const payButtonInitiallyDisabled = payButton ? payButton.disabled : false;
   if (payButton) payButton.disabled = true;
+
+  if (!supportedProductCodes.has(productCode)) {
+    message.textContent = "This product could not be identified. Please do not pay again; contact support.";
+    return;
+  }
 
   let requestKey = "";
   try {
-    requestKey = sessionStorage.getItem("destiny_en_checkout_request_key") || "";
+    const sessionKey = sessionStorage.getItem("destiny_en_checkout_request_key") || "";
+    const productKey = localStorage.getItem("destiny_en_checkout_" + productCode) || "";
+    if (sessionKey && sessionKey === productKey) requestKey = sessionKey;
   } catch (_) {}
 
   if (!requestKey) {
-    message.textContent = "Payment status is unavailable in this tab. Please do not pay again; contact support if needed.";
+    message.textContent = "Payment details for this product are unavailable in this tab. Please do not pay again; contact support.";
     return;
+  }
+
+  function showVerifiedCompletion() {
+    const section = document.getElementById("fullReadingResult");
+    if (!section || typeof destinyPaymentMessage !== "function") {
+      message.textContent = "Payment is confirmed, but the completion view could not be loaded. Please do not pay again; contact support.";
+      return;
+    }
+
+    const originalHeader = document.querySelector(".shell > header");
+    let completionHeader = null;
+    if (originalHeader) {
+      completionHeader = document.createElement("div");
+      completionHeader.className = "shell";
+      completionHeader.appendChild(originalHeader.cloneNode(true));
+      document.body.appendChild(completionHeader);
+    }
+
+    document.body.appendChild(section);
+    document.documentElement.classList.add("local-premium-completion");
+
+    for (const child of Array.from(document.body.children)) {
+      if (child !== section && child !== completionHeader &&
+          child.tagName !== "SCRIPT") {
+        child.style.display = "none";
+      }
+    }
+
+    destinyPaymentMessage(
+      "Payment confirmed. Your report request has been received. We will email the PDF when it is ready."
+    );
+
+    if (!document.getElementById("localCompletionHome")) {
+      const link = document.createElement("a");
+      link.id = "localCompletionHome";
+      link.href = "/en/";
+      link.textContent = "Return to the English home page";
+      link.style.cssText =
+        "display:inline-block;margin-top:28px;padding:12px 24px;" +
+        "border:1px solid rgba(203,171,102,.65);border-radius:3px;" +
+        "color:#e5cf96;text-decoration:none;letter-spacing:.05em;font-size:13px;";
+      section.appendChild(link);
+    }
+  }
+
+  function clearReturnFlag() {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("checkout_return");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+    );
   }
 
   let attempts = 0;
@@ -3053,16 +3122,8 @@ document.addEventListener("DOMContentLoaded", function () {
       const data = await response.json();
 
       if (response.ok && data && data.ok && data.status === "paid") {
-        message.textContent = "Payment verified. Your order is being prepared. Please check your email.";
-        if (payButton) payButton.disabled = payButtonInitiallyDisabled;
-
-        const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete("checkout_return");
-        window.history.replaceState(
-          window.history.state,
-          "",
-          cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
-        );
+        clearReturnFlag();
+        showVerifiedCompletion();
         return;
       }
 
