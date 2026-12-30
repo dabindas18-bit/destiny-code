@@ -2972,7 +2972,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       key = crypto.randomUUID();
       localStorage.setItem(keyName, key);
-      try { sessionStorage.setItem("destiny_en_checkout_request_key", key); } catch (_) {}
+      try { sessionStorage.setItem("destiny_en_checkout_request_key", key); sessionStorage.setItem("destiny_en_checkout_return_path", window.location.pathname + window.location.search); } catch (_) {}
       payButton.disabled = true;
       payButton.textContent = "Connecting to Secure Checkout...";
 
@@ -3009,5 +3009,83 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("checkout_return") !== "1") return;
+
+  const panel = document.createElement("section");
+  panel.id = "checkoutReturnStatus";
+  panel.setAttribute("role", "status");
+  panel.setAttribute("aria-live", "polite");
+  panel.style.cssText = "max-width:1080px;margin:16px auto;padding:14px 18px;border:1px solid #c5a45a;border-radius:12px;background:#fffdf7;color:#17324d;box-sizing:border-box;";
+  const message = document.createElement("p");
+  message.style.margin = "0";
+  message.textContent = "Checking payment status...";
+  panel.appendChild(message);
+
+  const root = document.querySelector(".shell") || document.body;
+  root.insertBefore(panel, root.firstChild);
+
+  const payButton = document.getElementById("payButton");
+  const payButtonInitiallyDisabled = payButton ? payButton.disabled : false;
+  if (payButton) payButton.disabled = true;
+
+  let requestKey = "";
+  try {
+    requestKey = sessionStorage.getItem("destiny_en_checkout_request_key") || "";
+  } catch (_) {}
+
+  if (!requestKey) {
+    message.textContent = "Payment status is unavailable in this tab. Please do not pay again; contact support if needed.";
+    return;
+  }
+
+  let attempts = 0;
+  async function checkStatus() {
+    try {
+      const response = await fetch("/en/api/request-status", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        cache: "no-store",
+        body: JSON.stringify({request_key: requestKey})
+      });
+      const data = await response.json();
+
+      if (response.ok && data && data.ok && data.status === "paid") {
+        message.textContent = "Payment verified. Your order is being prepared. Please check your email.";
+        if (payButton) payButton.disabled = payButtonInitiallyDisabled;
+
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("checkout_return");
+        window.history.replaceState(
+          window.history.state,
+          "",
+          cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+        );
+        return;
+      }
+
+      if (response.ok && data && data.ok && data.status === "pending") {
+        message.textContent = "Your payment is still being confirmed. Please do not start another checkout.";
+      } else {
+        message.textContent = "Payment is not confirmed yet. Please do not start another checkout while we check.";
+      }
+    } catch (_) {
+      message.textContent = "Payment status could not be reached. Please do not pay again while status is unclear.";
+    }
+
+    attempts += 1;
+    if (attempts < 40) {
+      window.setTimeout(checkStatus, 3000);
+      return;
+    }
+    message.textContent = "Payment status is still unclear. Do not pay again. Refresh this page later or contact support.";
+  }
+
+  checkStatus();
+});
+</script>
+
 </body>
 </html>
